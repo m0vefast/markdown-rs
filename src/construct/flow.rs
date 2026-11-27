@@ -125,9 +125,23 @@ pub fn before_code_indented(tokenizer: &mut Tokenizer) -> State {
 pub fn before_raw(tokenizer: &mut Tokenizer) -> State {
     tokenizer.attempt(
         State::Next(StateName::FlowAfter),
-        State::Next(StateName::FlowBeforeHtml),
+        State::Next(StateName::FlowBeforeObsidianComment),
     );
     State::Retry(StateName::RawFlowStart)
+}
+
+/// At Obsidian comment (flow).
+///
+/// ```markdown
+/// > | ␠%%
+///     ^
+/// ```
+pub fn before_obsidian_comment(tokenizer: &mut Tokenizer) -> State {
+    tokenizer.attempt(
+        State::Next(StateName::FlowAfter),
+        State::Next(StateName::FlowBeforeHtml),
+    );
+    State::Retry(StateName::ObsidianCommentFlowStart)
 }
 
 /// At html (flow).

@@ -225,6 +225,8 @@ pub enum Node {
     Code(Code),
     /// Math (flow).
     Math(Math),
+    /// Obsidian comment (flow).
+    ObsidianCommentBlock(ObsidianCommentBlock),
     // MDX: expression (flow).
     MdxFlowExpression(MdxFlowExpression),
     /// Heading.
@@ -284,6 +286,7 @@ impl fmt::Debug for Node {
             Node::Text(x) => x.fmt(f),
             Node::Code(x) => x.fmt(f),
             Node::Math(x) => x.fmt(f),
+            Node::ObsidianCommentBlock(x) => x.fmt(f),
             Node::MdxFlowExpression(x) => x.fmt(f),
             Node::Heading(x) => x.fmt(f),
             Node::Table(x) => x.fmt(f),
@@ -336,6 +339,7 @@ impl ToString for Node {
             Node::Text(x) => x.value.clone(),
             Node::Code(x) => x.value.clone(),
             Node::Math(x) => x.value.clone(),
+            Node::ObsidianCommentBlock(x) => x.value.clone(),
             Node::MdxFlowExpression(x) => x.value.clone(),
 
             // Voids.
@@ -429,6 +433,7 @@ impl Node {
             Node::Text(x) => x.position.as_ref(),
             Node::Code(x) => x.position.as_ref(),
             Node::Math(x) => x.position.as_ref(),
+            Node::ObsidianCommentBlock(x) => x.position.as_ref(),
             Node::MdxFlowExpression(x) => x.position.as_ref(),
             Node::Heading(x) => x.position.as_ref(),
             Node::Table(x) => x.position.as_ref(),
@@ -468,6 +473,7 @@ impl Node {
             Node::Text(x) => x.position.as_mut(),
             Node::Code(x) => x.position.as_mut(),
             Node::Math(x) => x.position.as_mut(),
+            Node::ObsidianCommentBlock(x) => x.position.as_mut(),
             Node::MdxFlowExpression(x) => x.position.as_mut(),
             Node::Heading(x) => x.position.as_mut(),
             Node::Table(x) => x.position.as_mut(),
@@ -507,6 +513,7 @@ impl Node {
             Node::Text(x) => x.position = position,
             Node::Code(x) => x.position = position,
             Node::Math(x) => x.position = position,
+            Node::ObsidianCommentBlock(x) => x.position = position,
             Node::MdxFlowExpression(x) => x.position = position,
             Node::Heading(x) => x.position = position,
             Node::Table(x) => x.position = position,
@@ -786,6 +793,26 @@ pub struct Math {
     /// Custom info relating to the node.
     #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
     pub meta: Option<String>,
+}
+
+/// Obsidian comment (flow).
+///
+/// ```markdown
+/// > | %%
+///     ^^
+/// > | hidden
+///     ^^^^^^
+/// > | %%
+///     ^^
+/// ```
+#[derive(Clone, Debug, Eq, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct ObsidianCommentBlock {
+    /// The comment's bytes, `%%` fences and the closing line's rest included.
+    pub value: String,
+    /// Positional info.
+    #[cfg_attr(feature = "serde", serde(skip_serializing_if = "Option::is_none"))]
+    pub position: Option<Position>,
 }
 
 /// Definition.

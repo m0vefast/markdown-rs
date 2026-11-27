@@ -6,7 +6,8 @@ use crate::mdast::{
     Definition, Delete, Emphasis, FootnoteDefinition, FootnoteReference, Heading, Html, Image,
     ImageReference, InlineCode, InlineMath, Link, LinkReference, List, ListItem, Math,
     MdxFlowExpression, MdxJsxAttribute, MdxJsxExpressionAttribute, MdxJsxFlowElement,
-    MdxJsxTextElement, MdxTextExpression, MdxjsEsm, Node, Paragraph, ReferenceKind, Root, Strong,
+    MdxJsxTextElement, MdxTextExpression, MdxjsEsm, Node, ObsidianCommentBlock, Paragraph,
+    ReferenceKind, Root, Strong,
     Table, TableCell, TableRow, Text, ThematicBreak, Toml, Yaml,
 };
 use crate::message;
@@ -314,6 +315,7 @@ fn enter(context: &mut CompileContext) -> Result<(), message::Message> {
         Name::ListOrdered | Name::ListUnordered => on_enter_list(context),
         Name::MathFlow => on_enter_math_flow(context),
         Name::MathText => on_enter_math_text(context),
+        Name::ObsidianCommentFlow => on_enter_obsidian_comment_flow(context),
         Name::MdxEsm => on_enter_mdx_esm(context),
         Name::MdxFlowExpression => on_enter_mdx_flow_expression(context),
         Name::MdxTextExpression => on_enter_mdx_text_expression(context),
@@ -385,6 +387,7 @@ fn exit(context: &mut CompileContext) -> Result<(), message::Message> {
         Name::CodeFencedFenceMeta | Name::MathFlowFenceMeta => on_exit_raw_flow_fence_meta(context),
         Name::CodeFencedFence | Name::MathFlowFence => on_exit_raw_flow_fence(context),
         Name::CodeFenced | Name::MathFlow => on_exit_raw_flow(context)?,
+        Name::ObsidianCommentFlow => on_exit_obsidian_comment_flow(context)?,
         Name::CodeIndented => on_exit_code_indented(context)?,
         Name::CodeText | Name::MathText => on_exit_raw_text(context)?,
         Name::DefinitionDestinationString => on_exit_definition_destination_string(context),
@@ -1039,6 +1042,29 @@ fn on_exit_raw_flow(context: &mut CompileContext) -> Result<(), message::Message
     on_exit(context)?;
     context.raw_flow_fence_seen = false;
     Ok(())
+}
+
+/// Handle [`Enter`][Kind::Enter]:[`ObsidianCommentFlow`][Name::ObsidianCommentFlow].
+fn on_enter_obsidian_comment_flow(context: &mut CompileContext) {
+    context.tail_push(Node::ObsidianCommentBlock(ObsidianCommentBlock {
+        value: String::new(),
+        position: None,
+    }));
+}
+
+/// Handle [`Exit`][Kind::Exit]:[`ObsidianCommentFlow`][Name::ObsidianCommentFlow].
+fn on_exit_obsidian_comment_flow(context: &mut CompileContext) -> Result<(), message::Message> {
+    let value = Slice::from_position(
+        context.bytes,
+        &SlicePosition::from_exit_event(context.events, context.index),
+    )
+    .serialize();
+    if let Node::ObsidianCommentBlock(node) = context.tail_mut() {
+        node.value = value;
+    } else {
+        unreachable!("expected obsidian comment on stack");
+    }
+    on_exit(context)
 }
 
 /// Handle [`Exit`][Kind::Exit]:[`CodeIndented`][Name::CodeIndented].

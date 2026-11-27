@@ -367,11 +367,13 @@ pub fn flow_end(tokenizer: &mut Tokenizer) -> State {
 
     tokenizer.tokenize_state.document_exits.push(None);
 
-    let state = child.push(
-        (child.point.index, child.point.vs),
-        (tokenizer.point.index, tokenizer.point.vs),
-        state,
-    );
+    let from = (child.point.index, child.point.vs);
+    let to = (tokenizer.point.index, tokenizer.point.vs);
+    // A line ending right before the end: the empty line after it is a line of
+    // its own, whose containers decide whether it is lazy (micromark's
+    // `thereIsNoNewContainer` sets `lazy` for it too).
+    let line_ended = from != to && tokenizer.previous == Some(b'\n');
+    let state = child.push(from, to, state);
 
     tokenizer.tokenize_state.document_child_state = Some(state);
 
@@ -438,7 +440,16 @@ pub fn flow_end(tokenizer: &mut Tokenizer) -> State {
             tokenizer.tokenize_state.document_container_stack.len();
     }
 
-    if tokenizer.tokenize_state.document_continued
+    // The empty line after a final line ending has no line ending of its own,
+    // so no exits of its own: every container closes at the end, in one go,
+    // before the last line ending.
+    let empty_last_line =
+        tokenizer.current.is_none() && from == to && tokenizer.previous == Some(b'\n');
+
+    if empty_last_line {
+        let empty_line = tokenizer.tokenize_state.document_exits.pop();
+        debug_assert!(matches!(empty_line, Some(None)), "expected no exits on the empty line");
+    } else if tokenizer.tokenize_state.document_continued
         != tokenizer.tokenize_state.document_container_stack.len()
     {
         let result = exit_containers(tokenizer, &Phase::After);
@@ -448,7 +459,7 @@ pub fn flow_end(tokenizer: &mut Tokenizer) -> State {
         debug_assert!(result.is_ok(), "did not expect error when exiting");
     }
 
-    if tokenizer.current.is_none() {
+    if tokenizer.current.is_none() && !line_ended {
         tokenizer.tokenize_state.document_continued = 0;
         if let Err(message) = exit_containers(tokenizer, &Phase::Eof) {
             return State::Error(message);

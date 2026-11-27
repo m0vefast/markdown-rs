@@ -131,6 +131,7 @@ pub enum Name {
     FlowBeforeGfmTable,
     FlowBeforeCodeIndented,
     FlowBeforeRaw,
+    FlowBeforeObsidianComment,
     FlowBeforeHtml,
     FlowBeforeMdxExpression,
     FlowBeforeMdxJsx,
@@ -404,6 +405,29 @@ pub enum Name {
     NonLazyContinuationStart,
     NonLazyContinuationAfter,
 
+    ObsidianCommentFlowStart,
+    ObsidianCommentFlowBeforeOpen,
+    ObsidianCommentFlowOpenSecond,
+    ObsidianCommentFlowOpenLine,
+    ObsidianCommentFlowOpenValue,
+    ObsidianCommentFlowOpenMore,
+    ObsidianCommentFlowClosedOnOpenLine,
+    ObsidianCommentFlowAfterOpenLine,
+    ObsidianCommentFlowAtNonLazyBreak,
+    ObsidianCommentFlowContentStart,
+    ObsidianCommentFlowBeforeChunk,
+    ObsidianCommentFlowStartChunk,
+    ObsidianCommentFlowChunk,
+    ObsidianCommentFlowChunkMore,
+    ObsidianCommentFlowCloseInChunk,
+    ObsidianCommentFlowClose,
+    ObsidianCommentFlowCloseSecond,
+    ObsidianCommentFlowTailStart,
+    ObsidianCommentFlowTail,
+    ObsidianCommentFlowAfter,
+    ObsidianCommentFlowTwoPercentStart,
+    ObsidianCommentFlowTwoPercentSecond,
+
     ParagraphStart,
     ParagraphLineStart,
     ParagraphInside,
@@ -576,6 +600,7 @@ pub fn call(tokenizer: &mut Tokenizer, name: Name) -> State {
         Name::FlowBeforeGfmTable => construct::flow::before_gfm_table,
         Name::FlowBeforeCodeIndented => construct::flow::before_code_indented,
         Name::FlowBeforeRaw => construct::flow::before_raw,
+        Name::FlowBeforeObsidianComment => construct::flow::before_obsidian_comment,
         Name::FlowBeforeHtml => construct::flow::before_html,
         Name::FlowBeforeMdxExpression => construct::flow::before_mdx_expression,
         Name::FlowBeforeMdxJsx => construct::flow::before_mdx_jsx,
@@ -910,6 +935,37 @@ pub fn call(tokenizer: &mut Tokenizer, name: Name) -> State {
 
         Name::NonLazyContinuationStart => construct::partial_non_lazy_continuation::start,
         Name::NonLazyContinuationAfter => construct::partial_non_lazy_continuation::after,
+
+        Name::ObsidianCommentFlowStart => construct::obsidian_comment_flow::start,
+        Name::ObsidianCommentFlowBeforeOpen => construct::obsidian_comment_flow::before_open,
+        Name::ObsidianCommentFlowOpenSecond => construct::obsidian_comment_flow::open_second,
+        Name::ObsidianCommentFlowOpenLine => construct::obsidian_comment_flow::open_line,
+        Name::ObsidianCommentFlowOpenValue => construct::obsidian_comment_flow::open_value,
+        Name::ObsidianCommentFlowOpenMore => construct::obsidian_comment_flow::open_more,
+        Name::ObsidianCommentFlowClosedOnOpenLine => {
+            construct::obsidian_comment_flow::closed_on_open_line
+        }
+        Name::ObsidianCommentFlowAfterOpenLine => construct::obsidian_comment_flow::after_open_line,
+        Name::ObsidianCommentFlowAtNonLazyBreak => {
+            construct::obsidian_comment_flow::at_non_lazy_break
+        }
+        Name::ObsidianCommentFlowContentStart => construct::obsidian_comment_flow::content_start,
+        Name::ObsidianCommentFlowBeforeChunk => construct::obsidian_comment_flow::before_chunk,
+        Name::ObsidianCommentFlowStartChunk => construct::obsidian_comment_flow::start_chunk,
+        Name::ObsidianCommentFlowChunk => construct::obsidian_comment_flow::chunk,
+        Name::ObsidianCommentFlowChunkMore => construct::obsidian_comment_flow::chunk_more,
+        Name::ObsidianCommentFlowCloseInChunk => construct::obsidian_comment_flow::close_in_chunk,
+        Name::ObsidianCommentFlowClose => construct::obsidian_comment_flow::close,
+        Name::ObsidianCommentFlowCloseSecond => construct::obsidian_comment_flow::close_second,
+        Name::ObsidianCommentFlowTailStart => construct::obsidian_comment_flow::tail_start,
+        Name::ObsidianCommentFlowTail => construct::obsidian_comment_flow::tail,
+        Name::ObsidianCommentFlowAfter => construct::obsidian_comment_flow::after,
+        Name::ObsidianCommentFlowTwoPercentStart => {
+            construct::obsidian_comment_flow::two_percent_start
+        }
+        Name::ObsidianCommentFlowTwoPercentSecond => {
+            construct::obsidian_comment_flow::two_percent_second
+        }
 
         Name::ParagraphStart => construct::paragraph::start,
         Name::ParagraphLineStart => construct::paragraph::line_start,

@@ -2336,6 +2336,23 @@ pub enum Name {
     ///   | $$
     /// ```
     MathFlowChunk,
+    /// Whole Obsidian comment (flow).
+    ///
+    /// ```markdown
+    /// > | %%
+    ///     ^^
+    /// > | hidden
+    ///     ^^^^^^
+    /// > | %%
+    ///     ^^
+    /// ```
+    ObsidianCommentFlow,
+    /// An Obsidian comment's `%%`.
+    ObsidianCommentFlowFence,
+    /// Text inside an Obsidian comment.
+    ObsidianCommentFlowValue,
+    /// The rest of an Obsidian comment's closing line.
+    ObsidianCommentFlowTail,
     /// Whole math (text).
     ///
     /// ## Info
@@ -3381,7 +3398,7 @@ pub enum Name {
 }
 
 /// List of void events, used to make sure everything is working well.
-pub const VOID_EVENTS: [Name; 76] = [
+pub const VOID_EVENTS: [Name; 79] = [
     Name::AttentionSequence,
     Name::AutolinkEmail,
     Name::AutolinkMarker,
@@ -3435,6 +3452,9 @@ pub const VOID_EVENTS: [Name; 76] = [
     Name::MathFlowFenceSequence,
     Name::MathFlowChunk,
     Name::MathTextData,
+    Name::ObsidianCommentFlowFence,
+    Name::ObsidianCommentFlowValue,
+    Name::ObsidianCommentFlowTail,
     Name::MathTextSequence,
     Name::MdxEsmData,
     Name::MdxExpressionMarker,
