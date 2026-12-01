@@ -262,9 +262,11 @@ fn handle(context: &mut CompileContext, index: usize) -> Result<(), message::Mes
 /// Handle [`Enter`][Kind::Enter].
 fn enter(context: &mut CompileContext) -> Result<(), message::Message> {
     match context.events[context.index].name {
+        // An escape's text starts at its backslash, as mdast-util-from-markdown
+        // places it.
         Name::AutolinkEmail
         | Name::AutolinkProtocol
-        | Name::CharacterEscapeValue
+        | Name::CharacterEscape
         | Name::CharacterReference
         | Name::CodeFlowChunk
         | Name::CodeTextData
@@ -343,6 +345,7 @@ fn exit(context: &mut CompileContext) -> Result<(), message::Message> {
     match context.events[context.index].name {
         Name::Autolink
         | Name::BlockQuote
+        | Name::CharacterEscape
         | Name::CharacterReference
         | Name::Definition
         | Name::Emphasis
@@ -358,8 +361,7 @@ fn exit(context: &mut CompileContext) -> Result<(), message::Message> {
         | Name::ThematicBreak => {
             on_exit(context)?;
         }
-        Name::CharacterEscapeValue
-        | Name::CodeFlowChunk
+        Name::CodeFlowChunk
         | Name::CodeTextData
         | Name::Data
         | Name::FrontmatterChunk
@@ -370,6 +372,7 @@ fn exit(context: &mut CompileContext) -> Result<(), message::Message> {
         | Name::MdxJsxTagAttributeValueLiteralValue => {
             on_exit_data(context)?;
         }
+        Name::CharacterEscapeValue => on_exit_character_escape_value(context),
         Name::MdxJsxTagAttributeExpression | Name::MdxJsxTagAttributeValueExpression => {
             on_exit_drop(context);
         }
@@ -995,6 +998,19 @@ fn on_exit_character_reference_value(context: &mut CompileContext) {
     }
 
     context.character_reference_marker = 0;
+}
+
+/// Handle [`Exit`][Kind::Exit]:[`CharacterEscapeValue`][Name::CharacterEscapeValue].
+fn on_exit_character_escape_value(context: &mut CompileContext) {
+    let value = Slice::from_position(
+        context.bytes,
+        &SlicePosition::from_exit_event(context.events, context.index),
+    );
+    if let Node::Text(node) = context.tail_mut() {
+        node.value.push_str(value.as_str());
+    } else {
+        unreachable!("expected text on stack");
+    }
 }
 
 /// Handle [`Exit`][Kind::Exit]:[`CodeFencedFenceInfo`][Name::CodeFencedFenceInfo].
